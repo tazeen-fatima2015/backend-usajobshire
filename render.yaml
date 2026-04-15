@@ -1,0 +1,27 @@
+# render.yaml
+# ─────────────────────────────────────────────────────────────
+# Drop this file into your repo root.
+# On Render: New → Blueprint → connect your repo → Deploy.
+# Render reads this file and configures everything automatically.
+# ─────────────────────────────────────────────────────────────
+
+services:
+  - type: web
+    name: usajobs-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: ADMIN_PASSWORD
+        generateValue: false          # Set your own value in the Render dashboard
+        value: admin123               # ← CHANGE THIS before deploying
+      - key: ALLOWED_ORIGIN
+        value: https://yourdomain.com # ← Replace with your Hostinger domain
+      - key: PYTHON_VERSION
+        value: 3.11.0
+    disk:
+      name: usajobs-db
+      mountPath: /data
+      sizeGB: 1
+# After adding the disk, update DB_PATH env var to /data/usajobs.db
+# so the database survives container restarts.
